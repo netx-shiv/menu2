@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="home.png" type="image">
+<meta charset="UTF-8">
+<title>REVA Food Corner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+:root {
+    --dark: #0f0f0f;
+    --card-dark: #141414;
+    --accent: #2bbbad; /* teal */
+    --accent-dark: #1f9e92;
+}
+
+body {
+    background: var(--dark);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Hero */
+.hero {
+    min-height: 100vh;
+    background: linear-gradient(
+        rgba(0,0,0,0.78),
+        rgba(0,0,0,0.78)
+    ), url("reva.jpeg") center/contain no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Card */
+.hero-card {
+    background: rgba(20,20,20,0.92);
+    border-radius: 25px;
+    padding: 50px 35px;
+    text-align: center;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+    max-width: 420px;
+    width: 100%;
+}
+
+/* Logo */
+.hero-card img {
+    max-width: 160px;
+    margin-bottom: 15px;
+}
+
+/* Text */
+.hero-card h1 {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.hero-card p {
+    color: #cfcfcf;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+/* Buttons */
+.btn-custom {
+    border-radius: 30px;
+    padding: 12px 28px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-menu {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn-menu:hover {
+    background: var(--accent-dark);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.btn-branch {
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    background: transparent;
+}
+
+.btn-branch:hover {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-2px);
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+    <div class="hero-card">
+        <img src="reva.jpeg" alt="REVA Logo">
+        <h1>REVA TASTY FOOD & JUICY DRINKS</h1>
+        <p>Authentic taste • Fresh food • Great quality</p>
+
+        <div class="d-grid gap-3 mt-4">
+            <a href="menu.html" class="btn btn-custom btn-menu">View Menu</a>
+            <a href="branches.html" class="btn btn-custom btn-branch">Our Branches</a>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

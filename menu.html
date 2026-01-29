@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="home.png" type="image">
+<meta charset="UTF-8">
+<title>REVA TASTY FOOD & JUICY DRINKS - Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+:root {
+    --dark: #121212;
+    --soft-dark: #1f1f1f;
+    --accent: #2bbbad;
+    --bg-light: #f5f6f7;
+}
+
+body {
+    background: var(--bg-light);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Header */
+header {
+    background: linear-gradient(90deg, var(--dark), var(--soft-dark));
+    color: #fff;
+    padding: 18px;
+    text-align: center;
+}
+
+header h2 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.home-btn {
+    margin-top: 10px;
+    border-radius: 25px;
+    font-weight: 600;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+}
+
+.home-btn:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Category buttons */
+.category-btns button {
+    border-radius: 30px;
+    margin: 6px;
+    padding: 8px 22px;
+    font-weight: 600;
+    background: #fff;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+}
+
+.category-btns button:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Menu cards */
+.card {
+    border-radius: 18px;
+    border: none;
+    background: #ffffff;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    transition: transform 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.menu-desc {
+    font-size: 14px;
+    color: #6c757d;
+    margin-top: 6px;
+}
+
+.price {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 18px;
+    margin-top: auto;
+}
+
+.container {
+    max-width: 1200px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>REVA TASTY FOOD & JUICY DRINKS</h2>
+    <a href="index.html" class="btn home-btn">⬅ Home</a>
+</header>
+
+<div class="container my-4">
+
+    <div id="categoryTabs" class="category-btns text-center mb-4"></div>
+
+    <div id="menuSection" class="row g-4"></div>
+
+</div>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseUrl = "https://ioxvbpthqdbodzrzoobk.supabase.co";
+const supabaseKey = "sb_publishable_N7JaJC0pBOqyl7cqHh8TYw_9YixTH1u";
+const supabase1 = supabase.createClient(supabaseUrl, supabaseKey);
+
+let menuData = [];
+
+/* LOAD ONLY ENABLED CATEGORIES */
+async function loadCategories() {
+    const { data } = await supabase1
+        .from('catagories')
+        .select('*')
+        .eq('enabled', true);
+
+    const tabs = document.getElementById('categoryTabs');
+    tabs.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        tabs.innerHTML = `<p class="text-muted">No categories available</p>`;
+        return;
+    }
+
+    data.forEach(c => {
+        tabs.innerHTML += `
+            <button onclick="filterMenu(${c.cid})">
+                ${c.cname}
+            </button>
+        `;
+    });
+}
+
+/* LOAD ONLY ENABLED MENU ITEMS */
+async function loadMenu() {
+    const { data } = await supabase1
+        .from('menu')
+        .select('*')
+        .eq('enabled', true);
+
+    menuData = data || [];
+    renderMenu(menuData);
+}
+
+/* RENDER MENU */
+function renderMenu(items) {
+    const menu = document.getElementById('menuSection');
+    menu.innerHTML = "";
+
+    if (items.length === 0) {
+        menu.innerHTML = `
+            <p class="text-center text-muted mt-4">
+                No items available
+            </p>`;
+        return;
+    }
+
+    items.forEach(i => {
+        menu.innerHTML += `
+        <div class="col-sm-6 col-md-4">
+            <div class="card p-3 h-100 d-flex flex-column">
+                <h5>${i.name}</h5>
+
+                ${i.description ? `<div class="menu-desc">${i.description}</div>` : ``}
+
+                <div class="price">₹${i.price}</div>
+            </div>
+        </div>
+        `;
+    });
+}
+
+/* FILTER MENU BY CATEGORY */
+function filterMenu(cid) {
+    const filtered = menuData.filter(i => i.cid === cid);
+
+    if (filtered.length === 0) {
+        document.getElementById('menuSection').innerHTML = `
+            <p class="text-center text-muted mt-4">
+                No items available in this category
+            </p>`;
+        return;
+    }
+
+    renderMenu(filtered);
+}
+
+/* INIT */
+loadCategories();
+loadMenu();
+</script>
+
+</body>
+</html>

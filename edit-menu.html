@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="home.png" type="image">
+    <meta charset="UTF-8">
+    <title>Edit Menu Item</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f8;
+        }
+        .container {
+            max-width: 600px;
+            margin-top: 50px;
+        }
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="card-body">
+            <h3 class="mb-4 text-center">Edit Menu Item</h3>
+
+            <!-- ALERT -->
+            <div id="alertBox"></div>
+
+            <form id="editMenuForm">
+                <div class="mb-3">
+                    <label class="form-label">Menu Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Enter menu name" title="Menu Name" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Price</label>
+                    <input type="number" step="0.01" id="price" class="form-control" placeholder="Enter price" title="Price" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <select id="cid" class="form-control" title="Category" required></select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Update Menu Item
+                </button>
+
+                <a href="view-menu.html" class="btn btn-secondary w-100 mt-2">
+                    Back to Menu
+                </a>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- BOOTSTRAP JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ===================== SUPABASE CONFIG ===================== */
+
+const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_PUBLIC_ANON_KEY";
+
+const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+/* ===================== GET MENU ID ===================== */
+
+const params = new URLSearchParams(window.location.search);
+const mid = parseInt(params.get("mid"));
+
+if (!mid) {
+    window.location.href = "view-menu.html";
+}
+
+/* ===================== LOAD DATA ===================== */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadCategories();
+    await loadMenuItem();
+});
+
+/* ===================== LOAD CATEGORIES ===================== */
+
+async function loadCategories() {
+    const { data, error } = await supabase
+        .from("categories")
+        .select("*")
+        .order("cname");
+
+    if (error) {
+        showAlert("Failed to load categories", "danger");
+        return;
+    }
+
+    const cidSelect = document.getElementById("cid");
+    cidSelect.innerHTML = "";
+
+    data.forEach(cat => {
+        const option = document.createElement("option");
+        option.value = cat.cid;
+        option.textContent = cat.cname;
+        cidSelect.appendChild(option);
+    });
+}
+
+/* ===================== LOAD MENU ITEM ===================== */
+
+async function loadMenuItem() {
+    const { data, error } = await supabase
+        .from("menu")
+        .select("*")
+        .eq("mid", mid)
+        .single();
+
+    if (error || !data) {
+        alert("Menu item not found");
+        window.location.href = "view-menu.html";
+        return;
+    }
+
+    document.getElementById("name").value = data.name;
+    document.getElementById("price").value = data.price;
+    document.getElementById("cid").value = data.cid;
+}
+
+/* ===================== UPDATE MENU ITEM ===================== */
+
+document.getElementById("editMenuForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const price = parseFloat(document.getElementById("price").value);
+    const cid = parseInt(document.getElementById("cid").value);
+
+    if (!name || isNaN(price) || price < 0) {
+        showAlert("All fields are required and price must be valid.", "danger");
+        return;
+    }
+
+    const { error } = await supabase
+        .from("menu")
+        .update({ name, price, cid })
+        .eq("mid", mid);
+
+    if (error) {
+        showAlert("Update failed!", "danger");
+    } else {
+        showAlert("Menu item updated successfully!", "success");
+    }
+});
+
+/* ===================== ALERT ===================== */
+
+function showAlert(message, type) {
+    document.getElementById("alertBox").innerHTML = `
+        <div class="alert alert-${type}">
+            ${message}
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>

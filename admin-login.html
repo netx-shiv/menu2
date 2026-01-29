@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="home.png" type="image">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | REVA Food Corner</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #020617);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Card */
+.login-card {
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 22px;
+    padding: 45px 35px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    animation: fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Icon */
+.login-icon {
+    font-size: 3.2rem;
+    color: #22d3ee;
+    margin-bottom: 15px;
+}
+
+/* Text */
+.login-card h3 {
+    color: #ffffff;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+.login-card p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* Labels */
+.form-label {
+    color: #cbd5f5;
+    font-weight: 600;
+}
+
+/* Inputs */
+.form-control {
+    background: #020617;
+    border: 2px solid #1e293b;
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.form-control::placeholder {
+    color: #64748b;
+}
+
+.form-control:focus {
+    background: #020617;
+    color: #fff;
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.25);
+}
+
+/* Button */
+.btn-login {
+    background: linear-gradient(135deg, #22d3ee, #38bdf8);
+    color: #020617;
+    border: none;
+    border-radius: 30px;
+    padding: 12px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(34, 211, 238, 0.5);
+}
+
+/* Alert */
+.alert {
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.15);
+    color: #fecaca;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-card text-center">
+
+    <i class="bi bi-shield-lock login-icon"></i>
+    <h3>Admin Login</h3>
+    <p>Secure access to REVA dashboard</p>
+
+    <div id="errorBox" class="alert d-none mt-3">
+        <i class="bi bi-exclamation-circle"></i>
+        <span id="errorText"></span>
+    </div>
+
+    <form id="loginForm" class="mt-4 text-start">
+
+        <div class="mb-3">
+            <label class="form-label">
+                <i class="bi bi-telephone"></i> Mobile Number
+            </label>
+            <input type="tel" id="mobile" class="form-control"
+                   placeholder="10-digit mobile number"
+                   pattern="[0-9]{10}" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="bi bi-key"></i> Password
+            </label>
+            <input type="password" id="password"
+                   class="form-control"
+                   placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-login w-100">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+        </button>
+    </form>
+</div>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseUrl = "https://ioxvbpthqdbodzrzoobk.supabase.co";
+const supabaseKey = "sb_publishable_N7JaJC0pBOqyl7cqHh8TYw_9YixTH1u";
+const supabase1 = supabase.createClient(supabaseUrl, supabaseKey);
+
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const mobile = document.getElementById("mobile").value;
+    const password = document.getElementById("password").value;
+
+    const errorBox = document.getElementById("errorBox");
+    const errorText = document.getElementById("errorText");
+
+    const { data, error } = await supabase1
+        .from('admin1')
+        .select('*')
+        .eq('mnumber', Number(mobile))
+        .eq('password', password)
+        .limit(1)
+        .single();
+
+    if (error || !data) {
+        errorText.textContent = "Invalid mobile number or password";
+        errorBox.classList.remove("d-none");
+    } else {
+        localStorage.setItem("adminLoggedIn", "true");
+        window.location.href = "dashboard.html";
+    }
+});
+</script>
+
+</body>
+</html>
